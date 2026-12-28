@@ -1,0 +1,37 @@
+/* ============================================================
+   fonts.css — 本地字体（OFL 许可，随仓库分发，不依赖外网 CDN）
+   Orbitron        展示字：标题、记分牌数字、浮层标题
+   IBM Plex Mono   正文字：标签、按钮、键位提示
+   ============================================================ */
+
+@font-face {
+  font-family: "Orbitron";
+  src: url("../assets/fonts/orbitron-900.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Orbitron";
+  src: url("../assets/fonts/orbitron-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../assets/fonts/ibm-plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../assets/fonts/ibm-plex-mono-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}

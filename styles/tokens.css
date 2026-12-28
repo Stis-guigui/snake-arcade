@@ -1,0 +1,74 @@
+/* ============================================================
+   tokens.css — 设计令牌
+   方向：复古未来（Retro-futuristic）· CRT 街机机台
+   主色：深墨绿底 + 霓虹绿 · 强调色：琥珀（全页仅一种）
+   ============================================================ */
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- 色彩 ---------- */
+  --bg: #050c09;
+  --bg-deep: #030806;
+  --surface: #0a1712;
+  --surface-2: #0e2019;
+  --screen-bg: #06110c;
+
+  --text: #e9fff3;
+  --muted: #93b7a5;
+  --faint: #64897a;
+
+  --neon: #3dff9e;
+  --neon-strong: #a5ffcf;
+  --neon-deep: #0c6e4c;
+  --on-neon: #032116;
+
+  --accent: #ffb020;
+  --accent-soft: #ffd98a;
+  --danger: #ff5d6c;
+
+  --line: rgba(147, 224, 189, 0.13);
+  --line-strong: rgba(147, 224, 189, 0.3);
+
+  /* ---------- 字体 ---------- */
+  --font-display: "Orbitron", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, "Microsoft YaHei", monospace;
+
+  /* 模块化字阶（约 1.25 比例，标题单列） */
+  --fs-2xs: 0.6875rem;   /* 11px 标签 */
+  --fs-xs: 0.75rem;      /* 12px 提示 */
+  --fs-sm: 0.8125rem;    /* 13px 按钮 / 正文小 */
+  --fs-md: 0.9375rem;    /* 15px 正文 */
+  --fs-lg: 1.25rem;      /* 20px */
+  --fs-xl: 1.75rem;      /* 28px 记分牌 */
+  --fs-hero: clamp(2.55rem, 7.2vw, 5rem);
+
+  /* ---------- 间距 ---------- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* ---------- 圆角 ---------- */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 18px;
+  --r-pill: 999px;
+
+  /* ---------- 阴影（带环境色） ---------- */
+  --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-3: 0 28px 70px rgba(0, 0, 0, 0.6), 0 0 60px rgba(61, 255, 158, 0.08);
+  --glow-neon: 0 0 18px rgba(61, 255, 158, 0.45);
+  --glow-accent: 0 0 20px rgba(255, 176, 32, 0.4);
+
+  /* ---------- 动效 ---------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 640ms;
+}

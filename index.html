@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="SNAKE//EXE —— 一台跑在浏览器里的霓虹贪吃蛇街机。方向键或滑动控制：吃光点、躲墙壁、别咬到自己的尾巴。">
+  <meta name="theme-color" content="#050c09">
+  <title>SNAKE//EXE · 霓虹贪吃蛇</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2306100c'/%3E%3Cpath d='M8 22h8v-6h8' stroke='%233dff9e' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='10' r='3' fill='%23ffb020'/%3E%3C/svg%3E">
+
+  <!-- 字体先行，避免文字闪动；本地打包，不依赖任何 CDN -->
+  <link rel="preload" href="assets/fonts/orbitron-900.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="styles/fonts.css">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+  <!-- 氛围层：径向光晕 + 扫描线 + 颗粒 -->
+  <div class="atmosphere" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="cabinet">
+    <header class="marquee">
+      <p class="marquee__eyebrow">NEON ARCADE · CARTRIDGE 01</p>
+      <h1 class="marquee__title">
+        <span>SNAKE</span><span class="marquee__slash" aria-hidden="true">//</span><span class="marquee__exe">EXE</span>
+      </h1>
+      <p class="marquee__sub">吃掉光点，别碰墙，也别咬到自己的尾巴。</p>
+    </header>
+
+    <div class="stage">
+      <!-- 左侧记分牌 -->
+      <aside class="hud" aria-label="本局数据">
+        <div class="hud__cell hud__cell--hero">
+          <span class="hud__label">SCORE · 得分</span>
+          <span class="hud__value" id="hud-score">0000</span>
+        </div>
+        <div class="hud__cell">
+          <span class="hud__label">BEST · 最高</span>
+          <span class="hud__value" id="hud-best">0000</span>
+        </div>
+        <div class="hud__cell">
+          <span class="hud__label">LEVEL · 等级</span>
+          <span class="hud__value" id="hud-level">01</span>
+        </div>
+        <div class="hud__cell">
+          <span class="hud__label">SPEED · 速度</span>
+          <span class="hud__value" id="hud-speed">1.0×</span>
+        </div>
+      </aside>
+
+      <!-- CRT 屏幕 -->
+      <section class="screen-wrap" aria-label="游戏机台">
+        <div class="screen" id="screen" data-dead="false">
+          <canvas id="board" width="672" height="672" role="img" aria-label="贪吃蛇棋盘：用方向键控制蛇的移动"></canvas>
+          <div class="screen__fx" aria-hidden="true"></div>
+
+          <!-- 状态浮层：待机 / 暂停 / 结算 -->
+          <div class="overlay" id="overlay" data-state="ready">
+            <div class="overlay__panel" data-panel="ready">
+              <p class="overlay__kicker">SYSTEM READY</p>
+              <p class="overlay__title">准备好开吃了吗？</p>
+              <p class="overlay__hint">
+                <span class="overlay__line">
+                  按
+                  <span class="keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span>
+                  或
+                  <span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+                  出发
+                </span>
+                <span class="overlay__line">触屏在屏幕上滑动，或用下方方向键</span>
+              </p>
+              <button class="btn btn--primary overlay__btn" type="button" data-action="start">开始游戏</button>
+            </div>
+
+            <div class="overlay__panel" data-panel="paused">
+              <p class="overlay__kicker">PAUSED</p>
+              <p class="overlay__title">已暂停</p>
+              <p class="overlay__hint">按 <kbd>空格</kbd> 或点击按钮继续</p>
+              <button class="btn btn--primary overlay__btn" type="button" data-action="resume">继续游戏</button>
+            </div>
+
+            <div class="overlay__panel" data-panel="over">
+              <p class="overlay__kicker">SIGNAL LOST</p>
+              <p class="overlay__title">GAME OVER</p>
+              <p class="overlay__score"><span id="over-score">0000</span><span class="overlay__score-unit">分</span></p>
+              <p class="overlay__badge" id="over-badge" hidden>★ 新纪录 NEW BEST</p>
+              <button class="btn btn--primary overlay__btn" type="button" data-action="restart">再来一局</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 触屏方向键：粗指针或窄屏时出现 -->
+        <div class="dpad" id="dpad" aria-label="触屏方向键">
+          <button class="dpad__key" type="button" data-dir="up" aria-label="向上">↑</button>
+          <button class="dpad__key" type="button" data-dir="left" aria-label="向左">←</button>
+          <span class="dpad__hub" aria-hidden="true"></span>
+          <button class="dpad__key" type="button" data-dir="right" aria-label="向右">→</button>
+          <button class="dpad__key" type="button" data-dir="down" aria-label="向下">↓</button>
+        </div>
+      </section>
+
+      <!-- 机台按钮与键位提示 -->
+      <footer class="dock">
+        <div class="dock__actions">
+          <button class="btn btn--primary" type="button" id="btn-primary" data-action="primary">开始游戏</button>
+          <button class="btn" type="button" id="btn-restart" data-action="restart">↻ 重开</button>
+          <button class="btn btn--ghost" type="button" id="btn-mute" data-action="mute" aria-pressed="false" aria-label="切换音效">♪ 音效 开</button>
+        </div>
+        <ul class="hints" aria-label="键盘操作说明">
+          <li><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><span>移动</span></li>
+          <li><kbd>Space</kbd><span>暂停 / 继续</span></li>
+          <li><kbd>Enter</kbd><span>开始 / 重开</span></li>
+          <li><kbd>M</kbd><span>静音开关</span></li>
+        </ul>
+      </footer>
+    </div>
+  </main>
+
+  <p class="sr-only" id="live" role="status" aria-live="polite"></p>
+
+  <script src="scripts/game.js"></script>
+</body>
+</html>
